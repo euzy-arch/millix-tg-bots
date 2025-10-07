@@ -1,7 +1,6 @@
 // Модуль для обработки услуг и заявок
-
-// Модуль для обработки услуг и заявок
 const handleContact = require('./contact');  // Импорт модуля контактов (если есть)
+const { sendMainMenu } = require('./clientBot');  // Импорт функции для главного меню
 
 function handleServices(bot, query, userStates) {
     const chatId = query.message.chat.id;
@@ -26,9 +25,9 @@ function handleServices(bot, query, userStates) {
             }
         });
     } else if (data === 'back_to_main') {
-        // Обработка кнопки "Назад" из главного меню услуг: перенаправляем в mainBot (главное меню)
-        const mainBot = require('./clientBot');  // Правильный импорт!
-        mainBot(bot, query, userStates);  // Вызываем главное меню
+        // Обработка кнопки "Назад" из главного меню услуг: перенаправляем в главное меню
+        sendMainMenu(chatId);
+        userStates.delete(chatId);  // Сброс состояний
     } else if (data === 'category_web') {
         // Категория: Создание индивидуальных решений
         const message = `Создание индивидуальных решений (веб-сайты, порталы, корпоративные сайты):\n` +
@@ -40,7 +39,6 @@ function handleServices(bot, query, userStates) {
             reply_markup: {
                 inline_keyboard: [
                     [{ text: 'Оставить заявку', callback_data: 'request_web' }],
-                    [{ text: 'Связаться', callback_data: 'contact_from_services' }],
                     [{ text: '⬅️ Назад', callback_data: 'services' }]
                 ]
             }
@@ -55,7 +53,6 @@ function handleServices(bot, query, userStates) {
             reply_markup: {
                 inline_keyboard: [
                     [{ text: 'Оставить заявку', callback_data: 'request_crm' }],
-                    [{ text: 'Связаться', callback_data: 'contact_from_services' }],
                     [{ text: '⬅️ Назад', callback_data: 'services' }]
                 ]
             }
@@ -70,7 +67,6 @@ function handleServices(bot, query, userStates) {
             reply_markup: {
                 inline_keyboard: [
                     [{ text: 'Оставить заявку', callback_data: 'request_erp' }],
-                    [{ text: 'Связаться', callback_data: 'contact_from_services' }],
                     [{ text: '⬅️ Назад', callback_data: 'services' }]
                 ]
             }
@@ -85,7 +81,6 @@ function handleServices(bot, query, userStates) {
             reply_markup: {
                 inline_keyboard: [
                     [{ text: 'Оставить заявку', callback_data: 'request_mobile' }],
-                    [{ text: 'Связаться', callback_data: 'contact_from_services' }],
                     [{ text: '⬅️ Назад', callback_data: 'services' }]
                 ]
             }
@@ -99,7 +94,6 @@ function handleServices(bot, query, userStates) {
             reply_markup: {
                 inline_keyboard: [
                     [{ text: 'Оставить заявку', callback_data: 'request_marketplace' }],
-                    [{ text: 'Связаться', callback_data: 'contact_from_services' }],
                     [{ text: '⬅️ Назад', callback_data: 'services' }]
                 ]
             }
@@ -113,7 +107,6 @@ function handleServices(bot, query, userStates) {
             reply_markup: {
                 inline_keyboard: [
                     [{ text: 'Оставить заявку', callback_data: 'request_automation' }],
-                    [{ text: 'Связаться', callback_data: 'contact_from_services' }],
                     [{ text: '⬅️ Назад', callback_data: 'services' }]
                 ]
             }
@@ -127,7 +120,6 @@ function handleServices(bot, query, userStates) {
             reply_markup: {
                 inline_keyboard: [
                     [{ text: 'Оставить заявку', callback_data: 'request_consulting' }],
-                    [{ text: 'Связаться', callback_data: 'contact_from_services' }],
                     [{ text: '⬅️ Назад', callback_data: 'services' }]
                 ]
             }
@@ -141,7 +133,6 @@ function handleServices(bot, query, userStates) {
             reply_markup: {
                 inline_keyboard: [
                     [{ text: 'Оставить заявку', callback_data: 'request_devops' }],
-                    [{ text: 'Связаться', callback_data: 'contact_from_services' }],
                     [{ text: '⬅️ Назад', callback_data: 'services' }]
                 ]
             }
@@ -153,7 +144,6 @@ function handleServices(bot, query, userStates) {
             reply_markup: {
                 inline_keyboard: [
                     [{ text: 'Оставить заявку', callback_data: 'request_guarantee' }],
-                    [{ text: 'Связаться', callback_data: 'contact_from_services' }],
                     [{ text: '⬅️ Назад', callback_data: 'services' }]
                 ]
             }
@@ -174,8 +164,5 @@ function handleServices(bot, query, userStates) {
         handleContact(bot, query, userStates);
     }
 }
-
-module.exports = handleServices;
-
 
 module.exports = handleServices;

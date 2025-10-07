@@ -5,7 +5,7 @@ function handleCases(bot, query) {
 
     if (data === 'cases') {
         // Показать кейсы (из базы или статично)
-        bot.sendMessage(chatId, 'Наши кейсы: [Описание кейса 1, ссылка]. [Кейс 2].', {
+        bot.sendMessage(chatId, 'Скоро тут будут добавлены кейсы Millix!', {
             reply_markup: {
                 inline_keyboard: [
                     [{ text: '⬅️ Назад', callback_data: 'back_to_main' }]  // Кнопка назад

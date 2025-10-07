@@ -7,19 +7,27 @@ const handleServices = require('./services');  // Убедитесь, что ф�
 const handleContact = require('./contact');
 const handleCases = require('./cases');
 const handleFeedback = require('./feedback');
-const handlePrices = require('./prices');
+const handleAdditional = require('./additional');
 
 // Состояния для диалогов (в памяти: chatId -> { step, data })
 const userStates = new Map();
 
 // Функция отправки уведомления менеджеру через Telegram
-function sendToManager(name, phone, service, message, username, email) {  // Добавлен параметр email
+function sendToManager(name, phone, service, message, username, email) {
     const managerChatId = '485215103';  // Ваш ID
-    const text = `🔔 Новая заявка!\nИмя: ${name || 'Не указано'}\nТелефон: ${phone}\nПочта: ${email || 'Не указана'}\nУслуга: ${service || 'Не указана'}\nСообщение: ${message}\nПользователь: @${username || 'Неизвестный'}\nВремя: ${new Date().toLocaleString()}`;
+    let text;
+    if (service === 'Отзыв') {
+        // Для отзывов: только отзыв и пользователь
+        text = `🔔 Новый отзыв!\nОтзыв: ${message}\nПользователь: @${username || 'Неизвестный'}\nВремя: ${new Date().toLocaleString()}`;
+    } else {
+        // Для заявок: полный набор данных
+        text = `🔔 Новая заявка!\nИмя: ${name || 'Не указано'}\nТелефон: ${phone || 'Не указан'}\nПочта: ${email || 'Не указана'}\nУслуга: ${service || 'Не указана'}\nСообщение: ${message}\nПользователь: @${username || 'Неизвестный'}\nВремя: ${new Date().toLocaleString()}`;
+    }
     bot.sendMessage(managerChatId, text)
-        .then(() => console.log('Заявка отправлена менеджеру'))
+        .then(() => console.log('Сообщение отправлено менеджеру'))
         .catch(err => console.error('Ошибка отправки менеджеру:', err.message));
 }
+
 
 // Функция отправки на email (опционально, раскомментируйте pass если нужно)
 function sendEmail(name, phone, service, message) {
@@ -46,7 +54,7 @@ function sendMainMenu(chatId) {
                 [{ text: '💬 Связаться', callback_data: 'contact' }],
                 [{ text: '📊 Кейсы', callback_data: 'cases' }],
                 [{ text: '📞 Обратная связь', callback_data: 'feedback' }],
-                [{ text: '🧾 Цены', callback_data: 'prices' }]
+                [{ text: '➕ Дополнительно', callback_data: 'additional' }]
             ]
         }
     };
@@ -75,14 +83,15 @@ bot.on('callback_query', (query) => {
     } else if (data === 'services' || data.startsWith('services_') || data.startsWith('category_') || data.startsWith('request_')) {
         // ДОБАВЛЕНО: data.startsWith('category_') — чтобы обрабатывать category_web и другие категории
         handleServices(bot, query, userStates);
-    } else if (data === 'contact' || data.startsWith('contact_')) {
+    } else if (data === 'contact' || data.startsWith('contact_') || data === 'contact_from_services') {
+        // ДОБАВЛЕНО: data === 'contact_from_services' — для кнопки "Связаться" из услуг
         handleContact(bot, query, userStates);
     } else if (data === 'cases') {
         handleCases(bot, query, userStates);
     } else if (data === 'feedback' || data.startsWith('feedback_')) {
         handleFeedback(bot, query, userStates);
-    } else if (data === 'prices') {
-        handlePrices(bot, query, userStates);
+    } else if (data === 'additional' || data.startsWith('additional_') || data.startsWith('request_additional_')) {
+        handleAdditional(bot, query, userStates);
     }
 });
 
@@ -173,6 +182,15 @@ bot.on('message', (msg) => {
         userStates.delete(chatId);
         sendMainMenu(chatId);
     }
+    else if (state.step === 'waiting_feedback') {
+        const feedback = text;
+        // Отправляем отзыв менеджеру (адаптируем sendToManager для отзыва)
+        sendToManager(null, null, 'Отзыв', feedback, msg.from.username, null);
+        bot.sendMessage(chatId, 'Спасибо за ваш отзыв!');
+        userStates.delete(chatId);
+        sendMainMenu(chatId);
+    }
 });
 
-module.exports = bot;
+// Экспортируем функции для использования в других модулях (например, в handleServices.js)
+module.exports = { bot, sendMainMenu };
